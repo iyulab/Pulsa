@@ -67,6 +67,7 @@ evidence, is in [CONTRIBUTING.md](CONTRIBUTING.md).
 | `PulsaMedia` | Capabilities that need ffmpeg: compose images and captions into a captioned, Ken Burns–animated video, and pixelate a region of an image or a time range of a video | SDK | not yet published |
 | `PulsaMedia.Cli` | `PulsaMedia` as an executable: `compose`, `draft-captions`, `redact` | CLI | not yet published |
 | `PulsaChannel.SDK` | One-to-one messaging channel contract, in-memory fake provider, ordered event queue ([contract](docs/channel-connector.md)) | SDK | not yet published |
+| `PulsaAccount.SDK` | Account connector contract: operations with safety hints on a delegated account, a host credential source, «ask first» answers; in-memory fakes ([contract](docs/account-connector.md)) | SDK | not yet published |
 | `PulsaChannel.Telegram` | Telegram provider for the channel contract (Bot API over HTTPS) | SDK | not yet published |
 | `PulsaChannel.Cli` | The channel connector as an executable: an MCP server (`serve`) and `send` · `status` · `listen` | MCP · CLI | not yet published |
 

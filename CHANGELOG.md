@@ -5,6 +5,11 @@ maintainer who publishes it.
 
 ## Unreleased
 
+- **New: account connector contract and `PulsaAccount.SDK` (0.0.1, not yet published).** An agent acting in an external service
+  as a person who delegated their account to it: operations declared with the four MCP safety hints, a host-supplied credential
+  source asked once per call (once more when the service refuses the credential), and an «ask first» answer shaped like the Model
+  Context Protocol's `input_required` whose state confirms exactly the call it was given for. Ships an in-memory notes provider and
+  credential source for tests. Contract: [docs/account-connector.md](docs/account-connector.md).
 - **Build: no machine-specific package source.** `Directory.Build.props` no longer adds a local package folder to the
   restore sources; packages restore from the configured NuGet sources only. The build workflow now also runs when the
   shared build settings at the repository root change (`Directory.*.props`, the solution, `global.json`). No package changes.

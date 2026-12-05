@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Version>0.0.1</Version>
+    <Description>Contract and in-memory fakes for an account connector: operations on a person's delegated account in an external service, each with safety hints, a host-supplied credential source and an "ask first" answer — host-agnostic.</Description>
+    <PackageTags>pulsa;account;connector;oauth;agent</PackageTags>
+  </PropertyGroup>
+
+</Project>
