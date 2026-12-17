@@ -98,13 +98,25 @@ public class ZoompanFilterBuilderTests
     {
         // Scene 0's z expression zoom-INs: starts near 1.0 (zoompan's implicit initial zoom) and
         // increases toward MaxZoom via min(zoom+inc, MaxZoom). Scene 2 (an "Out" preset) must
-        // instead start AT MaxZoom and decrease toward 1.0 — the actual reverse semantics, not
+        // instead start zoomed in and decrease to 1.0 — the actual reverse semantics, not
         // just an arbitrary different string.
         var zoomInFilter = ZoompanFilterBuilder.Build(sceneIndex: 0, sceneDurationSeconds: 4);
         var zoomOutFilter = ZoompanFilterBuilder.Build(sceneIndex: 2, sceneDurationSeconds: 4);
 
         zoomInFilter.Should().Contain("min(zoom+0.0015,1.5)");
-        zoomOutFilter.Should().Contain("if(eq(on,0),1.5,max(zoom-0.0015,1.0))");
+        zoomOutFilter.Should().Contain("if(eq(on,0),1.1485,max(zoom-0.0015,1.0))");
+    }
+
+    // 4 s at 25 fps is 100 frames, 99 steps of 0.0015: from the default MaxZoom (1.5) the scene would end at 1.35, a quarter of
+    // the image's width never on screen.
+    [Theory]
+    [InlineData(1, 1.036)]
+    [InlineData(4, 1.1485)]
+    [InlineData(30, 1.5)]
+    public void Build_AZoomOutScene_StartsWhereItsLengthBringsItBackToTheWholeImage(double seconds, double start)
+    {
+        ZoompanFilterBuilder.Build(sceneIndex: 2, sceneDurationSeconds: seconds)
+            .Should().Contain(FormattableString.Invariant($"if(eq(on,0),{start},max(zoom-0.0015,1.0))"));
     }
 
     [Fact]

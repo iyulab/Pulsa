@@ -27,8 +27,8 @@ public static class ZoompanFilterBuilder
     /// ANCHORED to at maximum zoom: 0 = that axis's start edge, 1 = its end edge, 0.5 = that axis's
     /// center (no pan on that axis). This is an anchor, not a "drift toward" direction — for a
     /// zoom-IN preset the window visibly moves toward that anchor as zoom increases from 1.0; for a
-    /// zoom-OUT preset zoom instead starts pinned at that anchor (seeded at MaxZoom, see the `z`
-    /// expression below) and the window drifts back toward frame CENTER as zoom decreases toward
+    /// zoom-OUT preset zoom instead starts pinned at that anchor (at the scene's peak zoom, see the `z`
+    /// expression below) and the window drifts back toward frame CENTER as zoom decreases to
     /// 1.0 — the opposite visible direction, same anchor point. <see langword="null"/> for both means
     /// "omit x=/y= from the emitted filter entirely" — zoompan's own default (x=0, y=0, i.e. a fixed
     /// top-left anchor) then applies, which is exactly what the pre-variety <c>Build</c> emitted.
@@ -67,12 +67,15 @@ public static class ZoompanFilterBuilder
         // z: same "min(zoom+inc,max)" ramp the old code always used for zoom-in. For zoom-out,
         // zoompan's own `zoom` state variable defaults to 1 on the first output frame — there is
         // no way to seed it directly — so the `on` (output-frame-number) variable is used to seed
-        // MaxZoom explicitly on frame 0, then ramp down toward 1.0 afterward. This `on`-seeding
+        // the starting zoom explicitly on frame 0, then ramp down to 1.0 afterward. The start is
+        // the zoom a zoom-in of the same length reaches, not MaxZoom: from MaxZoom a short scene
+        // ended still zoomed in and never showed the whole image. This `on`-seeding
         // technique is the standard documented pattern for a zoompan zoom-out (ffmpeg's own
         // zoompan filter docs list `on` for exactly this kind of first-frame conditional).
+        var peakZoom = Math.Round(Math.Min(1 + opts.ZoomIncrementPerFrame * (frames - 1), opts.MaxZoom), 6);
         var zExpr = preset.Zoom == ZoomDirection.In
             ? string.Create(CultureInfo.InvariantCulture, $"min(zoom+{opts.ZoomIncrementPerFrame},{opts.MaxZoom})")
-            : string.Create(CultureInfo.InvariantCulture, $"if(eq(on,0),{opts.MaxZoom},max(zoom-{opts.ZoomIncrementPerFrame},1.0))");
+            : string.Create(CultureInfo.InvariantCulture, $"if(eq(on,0),{peakZoom},max(zoom-{opts.ZoomIncrementPerFrame},1.0))");
 
         // x/y: the crop window's top-left corner in source pixels is (iw-iw/zoom, ih-ih/zoom) at
         // full pan toward the end edge; multiplying by the preset's [0,1] target fraction gives a

@@ -5,6 +5,8 @@ maintainer who publishes it.
 
 ## Unreleased
 
+- **Video composition: a scene that zooms out ends on the whole image.** It started at the maximum zoom whatever the scene's length,
+  so at the default four seconds it ended still zoomed in and part of the image was never shown.
 - **Build: no machine-specific package source.** `Directory.Build.props` no longer adds a local package folder to the
   restore sources; packages restore from the configured NuGet sources only. The build workflow now also runs when the
   shared build settings at the repository root change (`Directory.*.props`, the solution, `global.json`). No package changes.
