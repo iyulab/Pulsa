@@ -5,6 +5,11 @@ maintainer who publishes it.
 
 ## Unreleased
 
+- **`Pulsa` — a transcript correction no longer changes a number or a yes into a no.** `CorrectionGate` compared only how two
+  stretches sound, so `1,200 → 1,300` or `있습니다 → 없습니다` passed as a slip of one letter. Such a correction is now rejected and
+  reported with the original, for a person to decide. Re-grouped digits (`311일 → 3월 11일`) and a digit written for the syllable it
+  is read as (`출시 1은 → 출시일은`) still pass.
+- **`Pulsa` — `Glossary.FromMarkdown` also reads a plain list**, one term per line, when the document has no list items.
 - **Channel connector (design, new packages — not yet published).** A one-to-one messaging channel behind one contract:
   `PulsaChannel.SDK` (contract, in-memory fake provider, ordered event queue with a read cursor, credential redaction) and
   `PulsaChannel.Telegram` (Telegram Bot API over plain HTTPS, no client library). The contract is in

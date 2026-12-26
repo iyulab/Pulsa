@@ -35,6 +35,37 @@ public class CorrectionGateTests
         Gate.Accepts(original, refined).Should().BeFalse();
     }
 
+    [Theory]
+    [InlineData("예산은 1,200만 원입니다", "예산은 1,300만 원입니다")]
+    [InlineData("3월 18일로 정하겠습니다", "3월 28일로 정하겠습니다")]
+    [InlineData("창고에 120개가 남아 있습니다", "창고에 20개가 남아 있습니다")]
+    [InlineData("a rate of 3.5 percent", "a rate of 35 percent")]
+    [InlineData("we ship 412 units", "we ship 421 units")]
+    public void Rejects_a_correction_that_changes_a_number(string original, string refined)
+    {
+        Gate.Accepts(original, refined).Should().BeFalse();
+    }
+
+    [Theory]
+    [InlineData("311일에 350개가 들어옵니다", "3월 11일에 350개가 들어옵니다")]   // the same digits, spelled as a date
+    [InlineData("출시 1은 3월 18일입니다", "출시일은 3월 18일입니다")]            // a syllable written as the digit it sounds like
+    [InlineData("배송비는 3000원으로", "배송비는 3,000원으로")]
+    public void Accepts_a_correction_that_keeps_the_numbers(string original, string refined)
+    {
+        Gate.Accepts(original, refined).Should().BeTrue();
+    }
+
+    [Theory]
+    [InlineData("재고가 있습니다", "재고가 없습니다")]
+    [InlineData("그렇게 진행하지 않습니다", "그렇게 진행하지 있습니다")]
+    [InlineData("we can ship it", "we can't ship it")]
+    [InlineData("this is now approved", "this is not approved")]
+    public void Rejects_a_correction_that_turns_yes_into_no(string original, string refined)
+    {
+        Gate.Accepts(original, refined).Should().BeFalse();
+        Gate.Accepts(refined, original).Should().BeFalse();
+    }
+
     [Fact]
     public void An_unchanged_cue_passes()
     {

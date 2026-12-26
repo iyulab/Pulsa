@@ -97,6 +97,12 @@ public class TranscriptRefinerTests
     }
 
     [Fact]
+    public void Glossary_without_a_list_is_one_term_per_line()
+    {
+        Glossary.FromMarkdown("# 이름\r\n이서연 - 대리\r\n\r\n해운대점\r\n").Terms.Should().Equal("이서연", "해운대점");
+    }
+
+    [Fact]
     public async Task A_diarized_transcript_keeps_each_speaker_and_the_model_never_sees_the_voice_markup()
     {
         // The words are what the refiner edits; who spoke them is not its business. Parsed from a diarized WebVTT the

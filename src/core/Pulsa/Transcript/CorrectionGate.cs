@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+
 namespace PulsaTranscript;
 
 /// <summary>
@@ -7,8 +9,13 @@ namespace PulsaTranscript;
 /// their jamo so <c>김인수 → 김민수</c> counts as the one-letter slip it is. Re-spacing alone always passes.
 /// Words that appear from nothing (an insertion), vanish (a deletion) or replace a stretch they do not sound
 /// like are rejected — that is what a model pulled in by a glossary or by its own guess looks like.
+/// <para>
+/// Sounding alike is not enough where one letter turns the meaning around. A correction that changes a number
+/// (<c>1,200 → 1,300</c>) or whether the sentence says no (<c>있습니다 → 없습니다</c>, <c>can → can't</c>) is rejected however
+/// close it sounds: nothing in the text says which of the two was spoken, so a person decides.
+/// </para>
 /// </summary>
-public sealed class CorrectionGate
+public sealed partial class CorrectionGate
 {
     /// <summary>Minimum similarity (0–1) between a changed stretch and its replacement. Default 0.6.</summary>
     public double MinimumSimilarity { get; init; } = 0.6;
@@ -19,6 +26,8 @@ public sealed class CorrectionGate
         ArgumentNullException.ThrowIfNull(refined);
         if (string.Equals(original, refined, StringComparison.Ordinal)) return true;
         if (string.Equals(Squash(original), Squash(refined), StringComparison.Ordinal)) return true;
+        if (!KeepsNumbers(original, refined)) return false;
+        if (Negations(original) != Negations(refined)) return false;
 
         var a = Words(original);
         var b = Words(refined);
@@ -31,6 +40,30 @@ public sealed class CorrectionGate
         }
         return true;
     }
+
+    private const string DigitNames = "영일이삼사오육칠팔구";
+
+    /// <summary>
+    /// The same digits in the same order — re-grouping (<c>311일 → 3월 11일</c>, <c>3000 → 3,000</c>) keeps them. A digit may also
+    /// become the syllable it is read as (<c>출시 1은 → 출시일은</c>): the recogniser wrote a sound as a number, and the sound stays.
+    /// </summary>
+    private static bool KeepsNumbers(string original, string refined) =>
+        string.Equals(Digits(original), Digits(refined), StringComparison.Ordinal)
+        || string.Equals(ReadOut(original), ReadOut(refined), StringComparison.Ordinal);
+
+    /// <summary>The digits of a text, with a decimal point kept where it separates two of them.</summary>
+    private static string Digits(string text) => string.Concat(text.Where((c, i) =>
+        char.IsAsciiDigit(c)
+        || (c == '.' && i > 0 && i < text.Length - 1 && char.IsAsciiDigit(text[i - 1]) && char.IsAsciiDigit(text[i + 1]))));
+
+    private static string ReadOut(string text) =>
+        string.Concat(Squash(text).Select(c => char.IsAsciiDigit(c) ? DigitNames[c - '0'] : c));
+
+    /// <summary>How often a text says no, in Korean or English.</summary>
+    private static int Negations(string text) => NegationPattern().Count(text);
+
+    [GeneratedRegex(@"않|없|못|아니|(?<!\w)안(?=\s)|\b(?:not|no|never|cannot|without)\b|n['’]t\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex NegationPattern();
 
     private static string[] Words(string text) =>
         text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);

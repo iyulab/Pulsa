@@ -11,16 +11,18 @@ public sealed record Glossary(IReadOnlyList<string> Terms)
     /// <summary>
     /// Reads the list items of a markdown document (<c>- term</c> / <c>* term</c>). A note after a dash
     /// (<c>- 김민수 — 팀장</c>, <c>- 이서연 - 대리</c>) is dropped; headings and plain lines are ignored.
+    /// A document with no list item at all is taken as one term per line — what a person types into a new text file.
     /// </summary>
     public static Glossary FromMarkdown(string markdown)
     {
         ArgumentNullException.ThrowIfNull(markdown);
+        var lines = markdown.Replace("\r\n", "\n").Split('\n').Select(l => l.Trim()).ToList();
+        var listed = lines.Any(IsListItem);
         var terms = new List<string>();
-        foreach (var raw in markdown.Replace("\r\n", "\n").Split('\n'))
+        foreach (var line in lines)
         {
-            var line = raw.Trim();
-            if (!(line.StartsWith("- ", StringComparison.Ordinal) || line.StartsWith("* ", StringComparison.Ordinal))) continue;
-            var item = line[2..];
+            if (listed ? !IsListItem(line) : line.StartsWith('#')) continue;
+            var item = listed ? line[2..] : line;
             foreach (var separator in new[] { " — ", " – ", " - " })
             {
                 var at = item.IndexOf(separator, StringComparison.Ordinal);
@@ -31,4 +33,7 @@ public sealed record Glossary(IReadOnlyList<string> Terms)
         }
         return new Glossary(terms);
     }
+
+    private static bool IsListItem(string line) =>
+        line.StartsWith("- ", StringComparison.Ordinal) || line.StartsWith("* ", StringComparison.Ordinal);
 }
