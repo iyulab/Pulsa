@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <Version>0.2.0</Version>
+    <Version>0.2.1</Version>
     <Description>Pulsa's module of capabilities that bring no dependency beyond a chat model the caller supplies: refine a speech-to-text transcript behind a sound-alike acceptance gate, and draft on-screen captions. Host-agnostic.</Description>
     <PackageTags>pulsa;ai;transcript;stt;webvtt;glossary;captions</PackageTags>
   </PropertyGroup>
